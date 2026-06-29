@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\Book;
 use App\Models\Category;
+use App\Validators\BookValidator;
 
 /**
  * 書籍コントローラ。リクエストを受けて Model を呼び、View を描画します。
@@ -49,32 +50,13 @@ class BookController
      */
     public function store()
     {
+        $validator = new BookValidator();
+        $errors = $validator->validate($_POST);
+
         $title = trim($_POST['title'] ?? '');
         $author = trim($_POST['author'] ?? '');
         $category_id = $_POST['category_id'] ?? '';
         $price = $_POST['price'] ?? '';
-
-        $errors = [];
-
-        if ($title === '') {
-            $errors['title'] = 'タイトルは必須です';
-        } elseif (mb_strlen($title) > 100) {
-            $errors['title'] = 'タイトルは100文字以内です';
-        }
-
-        if ($author === '') {
-            $errors['author'] = '著者は必須です';
-        }
-
-        if ($category_id === '') {
-            $errors['category_id'] = 'カテゴリは必須です';
-        }
-
-        if ($price === '') {
-            $errors['price'] = '価格は必須です';
-        } elseif (!is_numeric($price) || $price < 0) {
-            $errors['price'] = '価格は0以上の数値です';
-        }
 
         if (!empty($errors)) {
             return view('books/create', [
@@ -136,46 +118,12 @@ class BookController
             exit;
         }
 
+        $validator = new BookValidator();
+
         $title = trim($_POST['title'] ?? '');
         $author = trim($_POST['author'] ?? '');
         $category_id = $_POST['category_id'] ?? '';
         $price = $_POST['price'] ?? '';
-
-        $errors = [];
-
-        if ($title === '') {
-            $errors['title'] = 'タイトルは必須です';
-        } elseif (mb_strlen($title) > 100) {
-            $errors['title'] = 'タイトルは100文字以内です';
-        }
-
-        if ($author === '') {
-            $errors['author'] = '著者は必須です';
-        }
-
-        if ($category_id === '') {
-            $errors['category_id'] = 'カテゴリは必須です';
-        }
-
-        if ($price === '') {
-            $errors['price'] = '価格は必須です';
-        } elseif (!is_numeric($price) || $price < 0) {
-            $errors['price'] = '価格は0以上の数値です';
-        }
-
-        if (!empty($errors)) {
-            return view('books/edit', [
-                'book' => [
-                    'id' => $id,
-                    'title' => $title,
-                    'author' => $author,
-                    'category_id' => $category_id,
-                    'price' => $price,
-                ],
-                'categories' => Category::all(),
-                'errors' => $errors
-            ]);
-        }
 
         Book::update($id, [
             'title' => $title,
