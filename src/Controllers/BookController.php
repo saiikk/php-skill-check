@@ -118,7 +118,7 @@ class BookController
     /** ★応用課題: 更新処理（POST） */
     public function update()
     {
-        $id = $_GET['id'] ?? null;
+        $id = $_POST['id'] ?? null;
 
         if (!ctype_digit($id)) {
             header('Location: /?page=index');
@@ -180,7 +180,7 @@ class BookController
     /** ★応用課題: 削除処理 */
     public function delete(): void
     {
-        $id = $_GET['id'] ?? null;
+        $id = $_POST['id'] ?? null;
 
         if (!ctype_digit($id)) {
             header('Location: /?page=index');

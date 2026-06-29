@@ -29,8 +29,19 @@ class Book
      */
     public static function find(int $id): ?array
     {
-        // TODO: ここを実装する
-        return null;
+        $stmt = db()->prepare(
+            "SELECT books.*, categories.name AS category_name
+        FROM books
+        JOIN categories ON categories.id = books.category_id
+        WHERE books.id = :id
+        LIMIT 1"
+        );
+
+        $stmt->execute([':id' => $id]);
+
+        $result = $stmt->fetch();
+
+        return $result ?: null;
     }
 
     /**
@@ -41,10 +52,10 @@ class Book
     {
         $pdo = db();
 
-        $stmt = $pdo->prepare("
-        INSERT INTO books (title, author, category_id, price)
-        VALUES (:title, :author, :category_id, :price)
-    ");
+        $stmt = $pdo->prepare(
+            "INSERT INTO books (title, author, category_id, price)
+        VALUES (:title, :author, :category_id, :price)"
+        );
 
         $stmt->execute([
             ':title' => $data['title'],
@@ -62,14 +73,14 @@ class Book
     {
         $pdo = db();
 
-        $stmt = $pdo->prepare("
-        UPDATE books
+        $stmt = $pdo->prepare(
+            "UPDATE books 
         SET title = :title,
             author = :author,
             category_id = :category_id,
             price = :price
-        WHERE id = :id
-    ");
+        WHERE id = :id"
+        );
 
         $stmt->execute([
             ':id' => $id,
@@ -88,13 +99,8 @@ class Book
     {
         $pdo = db();
 
-        $stmt = $pdo->prepare("
-        DELETE FROM books
-        WHERE id = :id
-    ");
+        $stmt = $pdo->prepare("DELETE FROM books WHERE id = :id");
 
-        $stmt->execute([
-            ':id' => $id
-        ]);
+        $stmt->execute([':id' => $id]);
     }
 }
