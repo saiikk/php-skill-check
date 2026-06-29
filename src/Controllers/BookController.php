@@ -11,6 +11,14 @@ use App\Models\Category;
  */
 class BookController
 {
+    private function auth(): void
+    {
+        if (!isset($_SESSION['user_id'])) {
+            header('Location: /?page=login');
+            exit;
+        }
+    }
+
     /** 一覧表示（実装済みの見本） */
     public function index(): void
     {
@@ -26,6 +34,7 @@ class BookController
      */
     public function create(): void
     {
+        $this->auth();
         $categories = Category::all();
         view('books/create', ['categories' => $categories, 'errors' => [], 'old' => []]);
     }
@@ -94,6 +103,7 @@ class BookController
     /** ★応用課題: 編集フォームの表示（?page=edit&id=...） */
     public function edit(): void
     {
+        $this->auth();
         $id = $_GET['id'] ?? null;
 
         if (!$id) {
@@ -118,6 +128,7 @@ class BookController
     /** ★応用課題: 更新処理（POST） */
     public function update()
     {
+        $this->auth();
         $id = $_POST['id'] ?? null;
 
         if (!ctype_digit($id)) {
@@ -180,6 +191,7 @@ class BookController
     /** ★応用課題: 削除処理 */
     public function delete(): void
     {
+        $this->auth();
         $id = $_POST['id'] ?? null;
 
         if (!ctype_digit($id)) {

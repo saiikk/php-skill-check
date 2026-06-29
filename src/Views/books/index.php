@@ -6,7 +6,12 @@
 <?php if (!empty($_GET['created'])): ?>
   <p class="flash">書籍を登録しました。</p>
 <?php endif; ?>
-
+<p style="text-align:right;">
+  <a class="btn danger" href="/?page=logout"
+     onclick="return confirm('ログアウトしますか？');">
+    ログアウト
+  </a>
+</p>
 <h2>書籍一覧（<?= count($books) ?> 件）</h2>
 
 <table>
