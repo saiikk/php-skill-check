@@ -23,6 +23,7 @@ class BookController
     /** 一覧表示（実装済みの見本） */
     public function index(): void
     {
+        $this->auth();
         $books = Book::all();
         view('books/index', ['books' => $books]);
     }
