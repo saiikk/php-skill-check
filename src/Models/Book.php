@@ -39,7 +39,19 @@ class Book
      */
     public static function create(array $data): void
     {
-        // TODO: ここを実装する
+        $pdo = db();
+
+        $stmt = $pdo->prepare("
+        INSERT INTO books (title, author, category_id, price)
+        VALUES (:title, :author, :category_id, :price)
+    ");
+
+        $stmt->execute([
+            ':title' => $data['title'],
+            ':author' => $data['author'],
+            ':category_id' => $data['category_id'],
+            ':price' => $data['price'],
+        ]);
     }
 
     /**
@@ -48,7 +60,24 @@ class Book
      */
     public static function update(int $id, array $data): void
     {
-        // TODO: ここを実装する
+        $pdo = db();
+
+        $stmt = $pdo->prepare("
+        UPDATE books
+        SET title = :title,
+            author = :author,
+            category_id = :category_id,
+            price = :price
+        WHERE id = :id
+    ");
+
+        $stmt->execute([
+            ':id' => $id,
+            ':title' => $data['title'],
+            ':author' => $data['author'],
+            ':category_id' => $data['category_id'],
+            ':price' => $data['price'],
+        ]);
     }
 
     /**
@@ -57,6 +86,15 @@ class Book
      */
     public static function delete(int $id): void
     {
-        // TODO: ここを実装する
+        $pdo = db();
+
+        $stmt = $pdo->prepare("
+        DELETE FROM books
+        WHERE id = :id
+    ");
+
+        $stmt->execute([
+            ':id' => $id
+        ]);
     }
 }

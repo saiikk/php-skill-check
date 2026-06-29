@@ -26,10 +26,8 @@ class BookController
      */
     public function create(): void
     {
-        // TODO: ここを実装する（下の仮表示を本実装に置き換える）
-        //   $categories = Category::all();
-        //   view('books/create', ['categories' => $categories, 'errors' => [], 'old' => []]);
-        view('books/create'); // 仮表示（実装前の白画面防止。実装時に上記へ置き換える）
+        $categories = Category::all();
+        view('books/create', ['categories' => $categories, 'errors' => [], 'old' => []]);
     }
 
     /**
@@ -40,29 +38,158 @@ class BookController
      *   - エラーがあれば create に戻す（PRG パターン: header('Location: ...'); exit;）
      *   - OK なら Book::create() して一覧へリダイレクト
      */
-    public function store(): void
+    public function store()
     {
-        // TODO: ここを実装する
+        $title = trim($_POST['title'] ?? '');
+        $author = trim($_POST['author'] ?? '');
+        $category_id = $_POST['category_id'] ?? '';
+        $price = $_POST['price'] ?? '';
+
+        $errors = [];
+
+        if ($title === '') {
+            $errors['title'] = 'タイトルは必須です';
+        } elseif (mb_strlen($title) > 100) {
+            $errors['title'] = 'タイトルは100文字以内です';
+        }
+
+        if ($author === '') {
+            $errors['author'] = '著者は必須です';
+        }
+
+        if ($category_id === '') {
+            $errors['category_id'] = 'カテゴリは必須です';
+        }
+
+        if ($price === '') {
+            $errors['price'] = '価格は必須です';
+        } elseif (!is_numeric($price) || $price < 0) {
+            $errors['price'] = '価格は0以上の数値です';
+        }
+
+        if (!empty($errors)) {
+            return view('books/create', [
+                'categories' => Category::all(),
+                'errors' => $errors,
+                'old' => [
+                    'title' => $title,
+                    'author' => $author,
+                    'category_id' => $category_id,
+                    'price' => $price,
+                ]
+            ]);
+        }
+
+        Book::create([
+            'title' => $title,
+            'author' => $author,
+            'category_id' => $category_id,
+            'price' => $price
+        ]);
+
+        header('Location: /?page=index&created=1');
+        exit;
     }
 
     /** ★応用課題: 編集フォームの表示（?page=edit&id=...） */
     public function edit(): void
     {
-        // TODO: ここを実装する（下の仮表示を本実装に置き換える）
-        //   $book = Book::find($_GET['id'] ?? null);
-        //   view('books/edit', ['book' => $book, 'categories' => Category::all(), 'errors' => []]);
-        view('books/edit'); // 仮表示（実装前の白画面防止。実装時に上記へ置き換える）
+        $id = $_GET['id'] ?? null;
+
+        if (!$id) {
+            header('Location: /?page=index');
+            exit;
+        }
+
+        $book = Book::find((int)$id);
+
+        if (!$book) {
+            header('Location: /?page=index');
+            exit;
+        }
+
+        view('books/edit', [
+            'book' => $book,
+            'categories' => Category::all(),
+            'errors' => []
+        ]);
     }
 
     /** ★応用課題: 更新処理（POST） */
-    public function update(): void
+    public function update()
     {
-        // TODO: ここを実装する
+        $id = $_GET['id'] ?? null;
+
+        if (!ctype_digit($id)) {
+            header('Location: /?page=index');
+            exit;
+        }
+
+        $title = trim($_POST['title'] ?? '');
+        $author = trim($_POST['author'] ?? '');
+        $category_id = $_POST['category_id'] ?? '';
+        $price = $_POST['price'] ?? '';
+
+        $errors = [];
+
+        if ($title === '') {
+            $errors['title'] = 'タイトルは必須です';
+        } elseif (mb_strlen($title) > 100) {
+            $errors['title'] = 'タイトルは100文字以内です';
+        }
+
+        if ($author === '') {
+            $errors['author'] = '著者は必須です';
+        }
+
+        if ($category_id === '') {
+            $errors['category_id'] = 'カテゴリは必須です';
+        }
+
+        if ($price === '') {
+            $errors['price'] = '価格は必須です';
+        } elseif (!is_numeric($price) || $price < 0) {
+            $errors['price'] = '価格は0以上の数値です';
+        }
+
+        if (!empty($errors)) {
+            return view('books/edit', [
+                'book' => [
+                    'id' => $id,
+                    'title' => $title,
+                    'author' => $author,
+                    'category_id' => $category_id,
+                    'price' => $price,
+                ],
+                'categories' => Category::all(),
+                'errors' => $errors
+            ]);
+        }
+
+        Book::update($id, [
+            'title' => $title,
+            'author' => $author,
+            'category_id' => $category_id,
+            'price' => $price
+        ]);
+
+        header('Location: /?page=index&updated=1');
+        exit;
     }
 
     /** ★応用課題: 削除処理 */
     public function delete(): void
     {
-        // TODO: ここを実装する
+        $id = $_GET['id'] ?? null;
+
+        if (!ctype_digit($id)) {
+            header('Location: /?page=index');
+            exit;
+        }
+
+        Book::delete((int)$id);
+
+        header('Location: /?page=index&deleted=1');
+        exit;
     }
 }
