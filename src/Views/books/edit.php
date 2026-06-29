@@ -15,7 +15,63 @@
 $title = '編集';
 ?>
 
-<h2>書籍の編集（このページを実装してください）</h2>
+<h2>書籍の編集</h2>
 
-<p class="muted">README の「応用課題」に従って編集フォームを作成してください。</p>
 <p><a class="btn" href="/">← 一覧へ戻る</a></p>
+
+<form method="post" action="/?page=update">
+
+    <input type="hidden" name="id" value="<?= e($book['id']) ?>">
+
+    <label>タイトル：</label>
+    <input type="text" name="title"
+           value="<?= e($book['title'] ?? '') ?>">
+
+    <?php if (!empty($errors['title'])): ?>
+        <p class="error"><?= e($errors['title']) ?></p>
+    <?php endif; ?>
+
+    <br>
+
+    <label>著者：</label>
+    <input type="text" name="author"
+           value="<?= e($book['author'] ?? '') ?>">
+
+    <?php if (!empty($errors['author'])): ?>
+        <p class="error"><?= e($errors['author']) ?></p>
+    <?php endif; ?>
+
+    <br>
+
+    <label>カテゴリ：</label>
+    <select name="category_id">
+        <option value="">選択してください</option>
+
+        <?php foreach ($categories as $category): ?>
+            <option value="<?= e($category['id']) ?>"
+                <?= ($book['category_id'] ?? '') == $category['id'] ? 'selected' : '' ?>>
+                <?= e($category['name']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <?php if (!empty($errors['category_id'])): ?>
+        <p class="error"><?= e($errors['category_id']) ?></p>
+    <?php endif; ?>
+
+    <br>
+
+    <!-- 価格 -->
+    <label>価格：</label>
+    <input type="number" name="price" min="0"
+           value="<?= e($book['price'] ?? '') ?>">
+
+    <?php if (!empty($errors['price'])): ?>
+        <p class="error"><?= e($errors['price']) ?></p>
+    <?php endif; ?>
+
+    <br><br>
+
+    <button type="submit">更新する</button>
+
+</form>

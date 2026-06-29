@@ -17,10 +17,12 @@
 
 require __DIR__ . '/../bootstrap.php';
 
+use App\Controllers\AuthController;
 use App\Controllers\BookController;
 
 $page = $_GET['page'] ?? 'index';
 $controller = new BookController();
+$authController = new AuthController();
 
 switch ($page) {
     case 'index':
@@ -44,6 +46,26 @@ switch ($page) {
         $controller->delete();
         break;
     // ▲▲▲ ここまで ▲▲▲
+
+    case 'login':
+        $authController->showLogin();
+        break;
+
+    case 'login_post':
+        $authController->login();
+        break;
+
+    case 'register':
+        $authController->showRegister();
+        break;
+
+    case 'register_post':
+        $authController->register();
+        break;
+
+    case 'logout':
+        $authController->logout();
+        break;
 
     default:
         http_response_code(404);
